@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { CONFIG } from '../config/studioConfig';
 import { RouteView, navigateHash } from '../utils/router';
+import { NorthbeamMark } from './NorthbeamMark';
 
 interface NavbarProps {
   activeView: RouteView;
@@ -10,19 +11,19 @@ interface NavbarProps {
 const NAV_ITEMS: {
   id: Exclude<RouteView, 'case-study'>;
   label: string;
-  subtitle: string;
   href: string;
 }[] = [
-  { id: 'home', label: 'Home', subtitle: 'Overview & outcomes', href: '#home' },
-  { id: 'work', label: 'Work', subtitle: 'Projects & studies', href: '#work' },
-  { id: 'about', label: 'About', subtitle: 'Studio & process', href: '#about' },
-  { id: 'contact', label: 'Contact', subtitle: 'Start a project', href: '#contact' },
+  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'work', label: 'Work', href: '#work' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ activeView }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const dialogPanelRef = useRef<HTMLElement>(null);
 
   const normalizedActive = activeView === 'case-study' ? 'work' : activeView;
   const activeLabel =
@@ -35,17 +36,41 @@ export const Navbar: React.FC<NavbarProps> = ({ activeView }) => {
   useEffect(() => {
     if (!mobileOpen) return;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
         toggleBtnRef.current?.focus();
+        return;
+      }
+
+      if (e.key === 'Tab' && dialogPanelRef.current) {
+        const focusables = dialogPanelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     requestAnimationFrame(() => closeBtnRef.current?.focus());
 
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mobileOpen]);
 
   const handleNavClick = (
@@ -69,20 +94,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeView }) => {
             href="#home"
             onClick={(e) => handleNavClick(e, 'home')}
             aria-label="Northbeam Home"
-            className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors shrink-0"
+            className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="w-5 h-5"
-              fill="none"
-              stroke="white"
-              strokeWidth="1.8"
-              strokeLinecap="square"
-              aria-hidden="true"
-            >
-              <path d="M5 19V5L19 19V5" />
-              <line x1="12" y1="2" x2="12" y2="5" opacity="0.6" />
-            </svg>
+            <NorthbeamMark className="w-5 h-5" />
           </a>
 
           <div className="flex items-center gap-1 font-mono text-[11px] tracking-[0.16em] uppercase">
@@ -129,19 +143,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeView }) => {
             aria-label="Northbeam Home"
             className="min-h-[44px] flex items-center gap-2.5 pl-1 pr-2 rounded-full"
           >
-            <span className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-              <svg
-                viewBox="0 0 24 24"
-                className="w-4 h-4"
-                fill="none"
-                stroke="white"
-                strokeWidth="1.8"
-                strokeLinecap="square"
-                aria-hidden="true"
-              >
-                <path d="M5 19V5L19 19V5" />
-                <line x1="12" y1="2" x2="12" y2="5" opacity="0.6" />
-              </svg>
+            <span className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0">
+              <NorthbeamMark className="w-4 h-4" />
             </span>
             <span className="font-mono text-[11px] tracking-[0.18em] uppercase text-white">
               Northbeam
@@ -191,11 +194,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeView }) => {
           />
 
           {/* Compact Floating Right Sidebar (Auto-height, ~72% width — never fullscreen) */}
-          <aside className="sidebar-enter absolute top-20 right-4 w-[min(74vw,275px)] max-h-[calc(100vh-6rem)] overflow-y-auto rounded-3xl border border-white/20 bg-[radial-gradient(circle_at_90%_12%,_rgba(56,189,248,0.24)_0%,_rgba(24,62,98,0.32)_42%,_rgba(9,13,22,0.92)_90%)] backdrop-blur-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] p-4 flex flex-col gap-3">
+          <aside
+            ref={dialogPanelRef}
+            className="sidebar-enter absolute top-20 right-4 w-[min(74vw,275px)] max-h-[calc(100vh-6rem)] overflow-y-auto rounded-3xl border border-white/20 bg-[radial-gradient(circle_at_90%_12%,_rgba(56,189,248,0.24)_0%,_rgba(24,62,98,0.32)_42%,_rgba(9,13,22,0.92)_90%)] backdrop-blur-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] p-4 flex flex-col gap-3"
+          >
             {/* Compact Header */}
             <div className="flex items-center justify-between px-1 pb-2.5 border-b border-white/12">
-              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-300">
-                Go to
+              <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] uppercase text-slate-300">
+                <NorthbeamMark className="w-3.5 h-3.5 text-white" />
+                Navigation
               </span>
               <button
                 ref={closeBtnRef}
@@ -227,12 +234,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeView }) => {
                         : 'bg-white/[0.03] border-transparent text-slate-200 hover:bg-white/[0.08] hover:text-white'
                     }`}
                   >
-                    <div>
-                      <span className="block font-display text-base font-mono uppercase tracking-tight leading-tight">
-                        {item.label}
-                      </span>
-                      
-                    </div>
+                    <span className="block font-display text-base font-medium tracking-tight leading-tight">
+                      {item.label}
+                    </span>
                     <ArrowUpRight
                       className={`w-4 h-4 shrink-0 ${
                         isMatch ? 'text-sky-300' : 'text-slate-400'
@@ -254,7 +258,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeView }) => {
                   />
                   {CONFIG.studio.availability}
                 </span>
-                
               </div>
               <button
                 type="button"

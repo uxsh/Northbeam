@@ -41,6 +41,28 @@ interface ContactPageProps {
   presetProjectTitle?: string | null;
 }
 
+const MIN_FORM_DWELL_MS = 2000;
+const SUBMISSION_COOLDOWN_MS = 30000;
+const COOLDOWN_STORAGE_KEY = 'nb_last_inquiry_ts';
+
+const readLastSubmitTs = (): number => {
+  try {
+    const raw = window.sessionStorage.getItem(COOLDOWN_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) ? parsed : 0;
+  } catch {
+    return 0;
+  }
+};
+
+const writeLastSubmitTs = (ts: number): void => {
+  try {
+    window.sessionStorage.setItem(COOLDOWN_STORAGE_KEY, String(ts));
+  } catch {
+    // Ignore storage errors in restricted browsing contexts
+  }
+};
+
 export const ContactPage: React.FC<ContactPageProps> = ({
   presetInquiryType,
   presetProjectTitle,
@@ -51,6 +73,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     presetInquiryType ?? 'Website'
   );
   const [brief, setBrief] = useState('');
+  // Honeypot trap field (remains empty for human visitors)
+  const [honeypot, setHoneypot] = useState('');
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,6 +83,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   );
   const [serverError, setServerError] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const mountedAtRef = useRef<number>(Date.now());
 
   // Sync pre-selected project type when arriving from "Request Similar Build"
   useEffect(() => {
@@ -72,16 +97,18 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetIdRef = useRef<string | null>(null);
 
-  const isTurnstileConfigured =
-    CONFIG.turnstileSiteKey !== 'YOUR_TURNSTILE_SITE_KEY' &&
-    CONFIG.turnstileSiteKey.trim().length > 0;
+  const isTurnstileConfigured = CONFIG.turnstileSiteKey.length > 0;
+  const isSubmissionConfigured =
+    CONFIG.isProxiedContactEndpoint || CONFIG.web3formsAccessKey.length > 0;
 
   /**
    * Cloudflare Turnstile Initialization:
-   * Swap `turnstileSiteKey` in src/config/studioConfig.ts to activate.
+   * Configured via VITE_TURNSTILE_SITE_KEY in .env / Cloudflare Pages settings.
    */
   useEffect(() => {
     if (!isTurnstileConfigured || !turnstileContainerRef.current) return;
+
+    let attachedScript: HTMLScriptElement | null = null;
 
     const mountWidget = () => {
       if (!window.turnstile || !turnstileContainerRef.current) return;
@@ -98,7 +125,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
             setErrors((prev) => ({ ...prev, turnstile: undefined }));
           },
           'expired-callback': () => setTurnstileToken(''),
-          'error-callback': () => setTurnstileToken(''),
+          'error-callback': () => {
+            setTurnstileToken('');
+            setErrors((prev) => ({
+              ...prev,
+              turnstile: 'Security verification could not load. Please retry or email us directly.',
+            }));
+          },
         }
       );
     };
@@ -115,13 +148,18 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async = true;
       script.defer = true;
-      script.onload = mountWidget;
+      script.addEventListener('load', mountWidget);
+      attachedScript = script;
       document.head.appendChild(script);
     } else {
       existingScript.addEventListener('load', mountWidget);
+      attachedScript = existingScript;
     }
 
     return () => {
+      if (attachedScript) {
+        attachedScript.removeEventListener('load', mountWidget);
+      }
       if (window.turnstile && turnstileWidgetIdRef.current) {
         window.turnstile.remove(turnstileWidgetIdRef.current);
         turnstileWidgetIdRef.current = null;
@@ -135,18 +173,18 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     const trimmedEmail = email.trim();
     const trimmedBrief = brief.trim();
 
-    if (trimmedName.length < 2) {
-      nextErrors.name = 'Please enter your name (at least 2 characters).';
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      nextErrors.name = 'Please enter your name (2–100 characters).';
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(trimmedEmail)) {
+    if (!emailRegex.test(trimmedEmail) || trimmedEmail.length > 254) {
       nextErrors.email = 'Please enter a valid email address.';
     }
 
-    if (trimmedBrief.length < 15) {
+    if (trimmedBrief.length < 15 || trimmedBrief.length > 3000) {
       nextErrors.brief =
-        'Please share a short summary of what you need (at least 15 characters).';
+        'Please share a short summary of what you need (15–3,000 characters).';
     }
 
     if (isTurnstileConfigured && !turnstileToken) {
@@ -159,7 +197,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setServerError(null);
+
+    // Silent honeypot rejection for automated spam bots
+    if (honeypot.trim().length > 0) {
+      setSubmitStatus('success');
+      return;
+    }
 
     const validationErrors = validate();
     setErrors(validationErrors);
@@ -167,10 +212,29 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       return;
     }
 
-    if (CONFIG.web3formsAccessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+    // Basic dwell-time & session rate-limit hygiene
+    const now = Date.now();
+    if (now - mountedAtRef.current < MIN_FORM_DWELL_MS) {
+      setSubmitStatus('error');
+      setServerError('Please wait a moment and try submitting again.');
+      return;
+    }
+
+    const lastTs = readLastSubmitTs();
+    const elapsed = now - lastTs;
+    if (lastTs > 0 && elapsed < SUBMISSION_COOLDOWN_MS) {
+      const waitSec = Math.ceil((SUBMISSION_COOLDOWN_MS - elapsed) / 1000);
       setSubmitStatus('error');
       setServerError(
-        `The inquiry form is waiting on your Web3Forms key in src/config/studioConfig.ts. You can reach us directly at ${CONFIG.studio.email} right away.`
+        `Please wait ${waitSec}s before sending another inquiry, or email ${CONFIG.studio.email} directly.`
+      );
+      return;
+    }
+
+    if (!isSubmissionConfigured) {
+      setSubmitStatus('error');
+      setServerError(
+        `Online form submissions are not active yet. Please email us directly at ${CONFIG.studio.email} and we'll reply within 24 hours.`
       );
       return;
     }
@@ -179,8 +243,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     setSubmitStatus('idle');
 
     try {
-      const payload: Record<string, string> = {
-        access_key: CONFIG.web3formsAccessKey,
+      const payload: Record<string, string | boolean> = {
         subject: `New Northbeam Inquiry — ${projectType} (${name.trim()})`,
         from_name: 'Northbeam Studio Website',
         name: name.trim(),
@@ -188,7 +251,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         project_type: projectType,
         reference_project: presetProjectTitle ?? 'None specified',
         message: brief.trim(),
+        botcheck: false,
       };
+
+      // Omit access_key in browser payload when submitting through a server-side proxy
+      if (!CONFIG.isProxiedContactEndpoint) {
+        payload.access_key = CONFIG.web3formsAccessKey;
+      }
 
       if (isTurnstileConfigured && turnstileToken) {
         payload['cf-turnstile-response'] = turnstileToken;
@@ -209,11 +278,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       };
 
       if (response.ok && data.success) {
+        writeLastSubmitTs(Date.now());
         setSubmitStatus('success');
         setName('');
         setEmail('');
         setProjectType('Website');
         setBrief('');
+        setHoneypot('');
         setErrors({});
         setTurnstileToken('');
         if (window.turnstile && turnstileWidgetIdRef.current) {
@@ -283,11 +354,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         </div>
       )}
 
-      <div className="relative z-10 min-h-screen flex flex-col justify-center px-6 sm:px-10 pt-28 pb-16">
+      <div className="relative z-10 min-h-screen flex flex-col justify-center px-6 sm:px-10 md:px-14 pt-28 sm:pt-36 pb-20 sm:pb-28">
         <div className="max-w-5xl mx-auto w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
             {/* Left Info Column */}
-            <Reveal className="lg:col-span-5 space-y-8">
+            <Reveal className="lg:col-span-5 space-y-8 sm:space-y-10">
               <div>
                 <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-3">
                   Inquiries
@@ -295,13 +366,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 <h1 className="font-display text-4xl sm:text-5xl font-light tracking-tight leading-tight text-white">
                   Tell us what you want to simplify or launch.
                 </h1>
-                <p className="mt-4 text-sm sm:text-base text-slate-200 leading-relaxed">
+                <p className="mt-4 sm:mt-5 text-sm sm:text-base text-slate-200 leading-relaxed">
                   Share a short note below. You&apos;ll hear back directly within 24 hours with a
                   clear plan, fixed price, and delivery date.
                 </p>
               </div>
 
-              <div className="space-y-5 border-t border-white/15 pt-6 font-mono text-xs">
+              <div className="space-y-5 sm:space-y-6 border-t border-white/15 pt-6 sm:pt-8 font-mono text-xs">
                 <div>
                   <p className="text-slate-300 uppercase tracking-[0.2em] mb-1.5">
                     Direct Email
@@ -358,7 +429,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
             {/* Right Frosted-Glass Form Card */}
             <Reveal className="lg:col-span-7" delayMs={70}>
-              <div className="glass-card rounded-3xl p-7 sm:p-10">
+              <div className="glass-card rounded-3xl p-6 sm:p-10 lg:p-11">
                 {submitStatus === 'success' ? (
                   <div
                     className="text-center py-10 space-y-4"
@@ -369,7 +440,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       <Check className="w-6 h-6" aria-hidden="true" />
                     </div>
                     <h2 className="font-display text-2xl">Inquiry received.</h2>
-                    <p className="text-sm text-white/70 max-w-sm mx-auto leading-relaxed">
+                    <p className="text-sm text-slate-200 max-w-sm mx-auto leading-relaxed">
                       Thank you for reaching out to Northbeam. We&apos;ll reply within 24 hours
                       with clear next steps.
                     </p>
@@ -383,6 +454,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                    {/* Honeypot field hidden from screen readers and keyboard flow */}
+                    <div className="sr-only" aria-hidden="true">
+                      <label htmlFor="contact-company-website">Leave this field empty</label>
+                      <input
+                        id="contact-company-website"
+                        name="botcheck"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={honeypot}
+                        onChange={(e) => setHoneypot(e.target.value)}
+                      />
+                    </div>
+
                     {presetProjectTitle && (
                       <div className="rounded-2xl border border-sky-400/30 bg-sky-400/10 px-4 py-3 font-mono text-[11px] tracking-[0.12em] uppercase text-sky-200">
                         Requesting build similar to: {presetProjectTitle}
@@ -414,6 +499,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                           id="contact-name"
                           name="name"
                           type="text"
+                          autoComplete="name"
+                          maxLength={100}
                           required
                           value={name}
                           onChange={(e) => {
@@ -453,6 +540,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                           id="contact-email"
                           name="email"
                           type="email"
+                          autoComplete="email"
+                          maxLength={254}
                           required
                           value={email}
                           onChange={(e) => {
@@ -528,6 +617,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                         id="contact-brief"
                         name="message"
                         rows={4}
+                        maxLength={3000}
                         required
                         value={brief}
                         onChange={(e) => {
@@ -557,32 +647,30 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     </div>
 
                     {/* Cloudflare Turnstile Container */}
-                    <div className="space-y-1.5">
-                      {isTurnstileConfigured ? (
-                        <div
-                          id="turnstile-widget-container"
-                          ref={turnstileContainerRef}
-                          className="min-h-[65px]"
+                    {(isTurnstileConfigured || errors.turnstile) && (
+                      <div className="space-y-1.5">
+                        {isTurnstileConfigured && (
+                          <div
+                            id="turnstile-widget-container"
+                            ref={turnstileContainerRef}
+                            className="min-h-[65px]"
+                          />
+                        )}
+                        {errors.turnstile && (
+                          <p className="text-xs text-rose-300">{errors.turnstile}</p>
+                        )}
+                      </div>
+                    )}
+
+                    {!isTurnstileConfigured && (
+                      <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.12em] uppercase text-slate-300">
+                        <ShieldCheck
+                          className="w-3.5 h-3.5 text-sky-300 shrink-0"
+                          aria-hidden="true"
                         />
-                      ) : (
-                        <div
-                          id="turnstile-widget-container"
-                          className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-white/20 bg-white/[0.03] px-4 py-3 font-mono text-[10px] tracking-[0.12em] uppercase text-slate-300"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <ShieldCheck
-                              className="w-3.5 h-3.5 text-slate-300"
-                              aria-hidden="true"
-                            />
-                            Spam Protection Ready
-                          </span>
-                          <span className="text-slate-400">Set turnstileSiteKey</span>
-                        </div>
-                      )}
-                      {errors.turnstile && (
-                        <p className="text-xs text-rose-300">{errors.turnstile}</p>
-                      )}
-                    </div>
+                        <span>Spam-filtered inquiry form</span>
+                      </div>
+                    )}
 
                     <button
                       type="submit"

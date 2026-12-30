@@ -55,8 +55,8 @@ export const Reveal: React.FC<RevealProps> = ({
         }
       },
       {
-        threshold: 0.08,
-        rootMargin: '-12px 0px -12px 0px',
+        threshold: 0.04,
+        rootMargin: '-8px 0px -8px 0px',
       }
     );
 

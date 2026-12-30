@@ -62,29 +62,55 @@ export interface ProjectItem {
 
 const MERIDIAN_URL = 'https://openmeridian.vercel.app/';
 
+const envStr = (value: unknown): string =>
+  typeof value === 'string' ? value.trim() : '';
+
+/**
+ * Only permit relative same-origin proxy paths (e.g. '/api/contact') or HTTPS endpoints.
+ */
+const resolveSafeEndpoint = (raw: string, fallback: string): string => {
+  const candidate = raw.trim();
+  if (!candidate) return fallback;
+  if (candidate.startsWith('/') && !candidate.startsWith('//')) return candidate;
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === 'https:' ? parsed.toString() : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export const CONFIG = {
   studio: {
     name: 'Northbeam',
     tagline: 'Independent Design & Engineering Studio',
-    email: 'northbeamworks@outlook.com',
+    email: envStr(import.meta.env.VITE_STUDIO_EMAIL) || 'northbeamworks@outlook.com',
     location: 'India / Remote (IST UTC+5:30)',
     locationShort: 'India / Remote',
     availability: 'Available for work',
     foundedYear: '2026',
   },
 
-  /** Live URL for Meridian (shared across Live Demo & Source Code buttons) */
-  meridianUrl: MERIDIAN_URL,
-
   /**
-   * Contact Form Keys
-   * 1. Swap YOUR_WEB3FORMS_ACCESS_KEY with your key from https://web3forms.com
-   * 2. Swap YOUR_TURNSTILE_SITE_KEY with your Cloudflare Turnstile Site Key
-   *    from the Cloudflare Dashboard to enable bot protection.
+   * Contact Form & Anti-Spam Configuration (configured via .env / Cloudflare Pages env vars)
+   *
+   * SECURITY NOTE FOR STATIC DEPLOYMENTS:
+   * Any VITE_* variable is embedded into the public client bundle at build time and visible
+   * to visitors inspecting network traffic or JS assets. Web3Forms access keys are designed as
+   * public submission identifiers, NOT private secrets.
+   *
+   * If you require strict key isolation, custom rate limiting, or server-side Origin/Referer
+   * enforcement, set VITE_CONTACT_PROXY_URL=/api/contact to route submissions through a
+   * Cloudflare Pages Function / Worker that holds WEB3FORMS_ACCESS_KEY and TURNSTILE_SECRET_KEY
+   * privately on the server and verifies Turnstile tokens via Cloudflare's siteverify API.
    */
-  web3formsAccessKey: 'YOUR_WEB3FORMS_ACCESS_KEY' as string,
-  web3formsEndpoint: 'https://api.web3forms.com/submit',
-  turnstileSiteKey: 'YOUR_TURNSTILE_SITE_KEY' as string,
+  web3formsAccessKey: envStr(import.meta.env.VITE_WEB3FORMS_ACCESS_KEY),
+  web3formsEndpoint: resolveSafeEndpoint(
+    envStr(import.meta.env.VITE_CONTACT_PROXY_URL),
+    'https://api.web3forms.com/submit'
+  ),
+  isProxiedContactEndpoint: Boolean(envStr(import.meta.env.VITE_CONTACT_PROXY_URL)),
+  turnstileSiteKey: envStr(import.meta.env.VITE_TURNSTILE_SITE_KEY),
 
   /** Home — Client Outcomes */
   outcomes: [
@@ -139,12 +165,6 @@ export const CONFIG = {
     },
   ],
 
-  /** Home — Honest Proof Note & FAQ */
-  honestyNote: {
-    heading: 'Transparent about what is live vs. concept.',
-    body: 'Meridian is a real, working workspace tool live in production today. Kestrel Roofing, Ledgerline Ops, and Cinder Brew are studio concept studies created to show exactly how we solve local lead-generation, weekly reporting, and product launch problems for clients.',
-  },
-
   faqs: [
     {
       question: 'How long does a typical project take?',
@@ -168,7 +188,13 @@ export const CONFIG = {
     },
   ],
 
-  /** Portfolio Projects & Case Studies */
+  /**
+   * Portfolio Projects & Case Studies (Single Source of Truth)
+   * - Add, edit, or reorder items below to update Home, Work Carousel, All Work filters, and Case Studies.
+   * - Any project (both 'LIVE PRODUCT' and 'CONCEPT STUDY') can include an optional `liveUrl`
+   *   to surface "Live" / "Live Demo" / "Visit Live Site" links across all views.
+   * - Set `type: 'LIVE PRODUCT'` to promote a concept demo into a production product.
+   */
   projects: [
     {
       id: 'meridian',
@@ -179,7 +205,7 @@ export const CONFIG = {
       coverImage: '/images/work/meridian.svg',
       role: 'Design & Product Build',
       timeline: '4 Weeks',
-      status: 'Live & Public',
+      status: 'Live Demo',
       tagline:
         'A calm, fast workspace for small teams to organize daily tasks without bloat.',
       accent: '#38bdf8',
@@ -206,7 +232,7 @@ export const CONFIG = {
         'Live Public Hosting Setup',
       ],
       outcome:
-        'Serves as Northbeam’s live flagship product—proof that we design and ship complete, reliable software ready for real daily use.',
+        'Serves as a live interactive demo—proof that we design and ship complete, reliable software ready for real daily use.',
       metrics: [
         { label: 'Focus Time', val: '+35%' },
         { label: 'Page Load', val: '< 0.8s' },
@@ -334,7 +360,7 @@ export const CONFIG = {
       status: 'Concept Study',
       tagline:
         'High-contrast product launch and waitlist page built to validate demand fast.',
-      accent: '#e11d48',
+      accent: '#fb7185',
       glowBg:
         'radial-gradient(circle at 50% 42%, rgba(225, 29, 72, 0.34) 0%, rgba(68, 16, 28, 0.68) 45%, #070a0f 100%)',
       cardGradient:
@@ -375,5 +401,4 @@ export const CONFIG = {
   ] as ProjectItem[],
 };
 
-export const STUDIO_CONFIG = CONFIG.studio;
 export const PROJECTS = CONFIG.projects;

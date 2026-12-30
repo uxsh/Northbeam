@@ -210,6 +210,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
         <img
           src={activeProject.coverImage}
           alt=""
+          referrerPolicy="no-referrer"
           className="w-full h-full object-cover opacity-35 blur-3xl scale-125 transition-opacity duration-700"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#070a0f]/55 via-[#070a0f]/35 to-[#070a0f]/90" />
@@ -218,7 +219,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
       {/* =====================================================================
           TOP STAGE: INTERACTIVE 3D POINTER-PHYSICS COVER-FLOW CAROUSEL
           ===================================================================== */}
-      <div className="relative z-10 min-h-[calc(100vh-2rem)] flex flex-col justify-between px-4 sm:px-8 pt-28 pb-10">
+      <div className="relative z-10 min-h-[calc(100svh-1rem)] flex flex-col justify-between gap-8 sm:gap-10 md:gap-12 px-5 sm:px-10 md:px-14 pt-28 sm:pt-32 pb-20 sm:pb-28">
         {/* Header Metadata */}
         <div className="max-w-6xl mx-auto w-full flex items-end justify-between px-2">
           <div>
@@ -240,7 +241,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
                 type="button"
                 aria-label={`Show ${proj.title}`}
                 onClick={() => onChangeIndex(idx)}
-                className="min-w-[20px] min-h-[36px] flex items-center justify-center"
+                className="min-w-[32px] min-h-[44px] flex items-center justify-center"
               >
                 <span
                   className={`block h-1.5 rounded-full transition-all duration-300 ${
@@ -261,7 +262,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
           aria-roledescription="carousel"
           aria-label="Interactive project showcase. Drag horizontally or use arrow keys."
           onPointerDown={handleStagePointerDown}
-          className={`carousel-stage relative w-full h-[56vh] min-h-[410px] max-h-[540px] my-auto flex items-center justify-center overflow-visible ${
+          className={`carousel-stage relative w-full h-[54vh] min-h-[400px] max-h-[540px] my-2 sm:my-4 flex items-center justify-center overflow-visible ${
             isDragging ? 'is-dragging' : ''
           }`}
         >
@@ -301,7 +302,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
                       handleCardActivate(idx);
                     }
                   }}
-                  className="carousel-card border border-white/20 shadow-2xl flex flex-col justify-between p-6 sm:p-7"
+                  className="carousel-card border border-white/20 shadow-2xl flex flex-col justify-between p-6 sm:p-7 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-inset"
                   style={{
                     background: project.cardGradient,
                     transform: `translate(-50%, -50%) translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
@@ -356,7 +357,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
         </div>
 
         {/* Bottom Spatial Frosted-Glass Dock */}
-        <div className="max-w-xl mx-auto w-full flex flex-col items-center gap-4">
+        <div className="max-w-xl mx-auto w-full flex flex-col items-center gap-4 sm:gap-5 pt-2 sm:pt-4">
           <div className="glass-pill rounded-full px-3 py-3 flex items-center justify-between w-full gap-3">
             <button
               type="button"
@@ -371,6 +372,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
               <img
                 src={activeProject.coverImage}
                 alt=""
+                referrerPolicy="no-referrer"
                 className="w-10 h-10 rounded-xl object-cover border border-white/20 shrink-0"
               />
               <div className="flex flex-col min-w-0">
@@ -419,10 +421,10 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
       {/* =====================================================================
           BELOW CAROUSEL: COMPLETE "ALL WORK" INDEX (Seamless Ambient Flow, No Line)
           ===================================================================== */}
-      <div className="relative z-10 bg-gradient-to-b from-transparent via-[#070a0f]/55 to-[#070a0f]/85 px-6 sm:px-10 md:px-14 pt-14 pb-24 sm:pt-20 sm:pb-28">
+      <div className="relative z-10 bg-gradient-to-b from-transparent via-[#070a0f]/55 to-[#070a0f]/85 px-6 sm:px-10 md:px-14 pt-20 pb-24 sm:pt-28 sm:pb-32 md:pt-32 md:pb-36">
         <div className="max-w-7xl mx-auto">
           <Reveal>
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-16">
               <div>
                 <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-2">
                   Complete Index
@@ -446,6 +448,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
                       type="button"
                       role="tab"
                       aria-selected={isActive}
+                      aria-controls="work-index-grid"
                       onClick={() => setActiveFilter(filter)}
                       className={`min-h-[44px] px-4 py-2 rounded-full border font-mono text-[11px] tracking-[0.14em] uppercase transition-colors whitespace-nowrap ${
                         isActive
@@ -462,8 +465,18 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
           </Reveal>
 
           {/* Responsive Project Index Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {filteredProjects.map((project, idx) => {
+          <div
+            id="work-index-grid"
+            role="tabpanel"
+            aria-label={`${activeFilter} projects`}
+            className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-9"
+          >
+            {filteredProjects.length === 0 ? (
+              <div className="md:col-span-2 glass-card rounded-3xl p-10 text-center text-slate-300">
+                No projects match this category yet.
+              </div>
+            ) : (
+              filteredProjects.map((project, idx) => {
               const primaryMetric = project.metrics[0];
               return (
                 <Reveal key={project.id} delayMs={idx * 50}>
@@ -498,7 +511,7 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-7">
+                    <div className="p-6 sm:p-8 lg:p-9 flex-1 flex flex-col justify-between gap-6 sm:gap-8">
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <h3 className="font-display text-2xl sm:text-3xl font-normal text-white mb-2">
@@ -563,7 +576,8 @@ export const WorkCarousel: React.FC<WorkCarouselProps> = ({
                   </article>
                 </Reveal>
               );
-            })}
+            })
+            )}
           </div>
         </div>
       </div>

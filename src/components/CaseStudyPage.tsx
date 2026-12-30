@@ -39,12 +39,12 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
       </div>
 
       {/* Hero Banner */}
-      <div className="relative z-10 pt-32 pb-16 px-6 sm:px-10 md:px-16">
+      <div className="relative z-10 pt-28 sm:pt-36 pb-16 sm:pb-20 px-6 sm:px-10 md:px-14">
         <div className="max-w-5xl mx-auto">
           <button
             type="button"
             onClick={() => navigateHash('work')}
-            className="min-h-[44px] inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-slate-200 hover:text-white mb-8 transition-colors"
+            className="min-h-[44px] inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-slate-200 hover:text-white mb-8 sm:mb-10 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Back to All Work
@@ -73,7 +73,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
           </p>
 
           {/* Action Links */}
-          <div className="flex flex-wrap items-center gap-3 mt-8">
+          <div className="flex flex-wrap items-center gap-3 mt-8 sm:mt-10">
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
@@ -85,7 +85,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             )}
-            {project.sourceUrl && (
+            {project.sourceUrl && project.sourceUrl !== project.liveUrl && (
               <a
                 href={project.sourceUrl}
                 target="_blank"
@@ -111,7 +111,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
           </div>
 
           {/* Micro-Metadata Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 border-t border-b border-white/15 py-6 mt-12 font-mono text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8 border-t border-b border-white/15 py-6 sm:py-7 mt-12 sm:mt-14 font-mono text-xs">
             <div>
               <p className="text-slate-300 text-[10px] tracking-[0.2em] uppercase mb-1">Focus</p>
               <p className="text-white">{project.role}</p>
@@ -133,10 +133,10 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
       </div>
 
       {/* Client-Friendly Case Study Breakdown */}
-      <div className="relative z-10 px-6 sm:px-10 md:px-16 pt-8 pb-24">
-        <div className="max-w-5xl mx-auto space-y-16">
+      <div className="relative z-10 px-6 sm:px-10 md:px-14 pt-10 pb-24 sm:pb-32">
+        <div className="max-w-5xl mx-auto space-y-14 sm:space-y-16 md:space-y-20">
           <Reveal>
-            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-white/12 pb-14">
+            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 border-b border-white/12 pb-12 sm:pb-16">
               <h2 className="md:col-span-4 font-mono text-[11px] tracking-[0.2em] text-sky-300 uppercase">
                 The Challenge
               </h2>
@@ -147,7 +147,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
           </Reveal>
 
           <Reveal>
-            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-white/12 pb-14">
+            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 border-b border-white/12 pb-12 sm:pb-16">
               <h2 className="md:col-span-4 font-mono text-[11px] tracking-[0.2em] text-sky-300 uppercase">
                 The Solution
               </h2>
@@ -158,7 +158,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
           </Reveal>
 
           <Reveal>
-            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-white/12 pb-14">
+            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 border-b border-white/12 pb-12 sm:pb-16">
               <h2 className="md:col-span-4 font-mono text-[11px] tracking-[0.2em] text-sky-300 uppercase">
                 Key Features
               </h2>
@@ -180,7 +180,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
           </Reveal>
 
           <Reveal>
-            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-white/12 pb-14">
+            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 border-b border-white/12 pb-12 sm:pb-16">
               <h2 className="md:col-span-4 font-mono text-[11px] tracking-[0.2em] text-sky-300 uppercase">
                 Deliverables
               </h2>
@@ -198,7 +198,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
           </Reveal>
 
           <Reveal>
-            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-white/12 pb-14">
+            <section className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 border-b border-white/12 pb-12 sm:pb-16">
               <h2 className="md:col-span-4 font-mono text-[11px] tracking-[0.2em] text-sky-300 uppercase">
                 The Result
               </h2>
@@ -325,7 +325,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ project }) => {
           </Reveal>
 
           {/* Bottom Previous / CTA / Next Project Navigation */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-6 border-t border-white/12">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8 sm:pt-10 border-t border-white/12">
             <button
               type="button"
               onClick={() => navigateHash('case-study', { projectId: prevProject.id })}

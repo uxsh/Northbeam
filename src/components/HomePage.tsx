@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ChevronDown, ExternalLink } from 'lucide-react';
 import { CONFIG, PROJECTS } from '../config/studioConfig';
 import { navigateHash } from '../utils/router';
+import { NorthbeamMark } from './NorthbeamMark';
 import { Reveal } from './Reveal';
 
 export const HomePage: React.FC = () => {
@@ -52,7 +53,7 @@ export const HomePage: React.FC = () => {
       {/* =====================================================================
           BAND 1: SWISS-TECH HERO (Seamless vertical dissolve into dark canvas)
           ===================================================================== */}
-      <div className="relative isolate min-h-screen w-full flex flex-col justify-between overflow-hidden bg-slateSurface px-6 sm:px-10 md:px-14 pt-28 pb-14">
+      <div className="relative isolate min-h-screen w-full flex flex-col justify-between gap-8 overflow-hidden bg-slateSurface px-6 sm:px-10 md:px-14 pt-28 sm:pt-32 pb-12 sm:pb-16">
         {/* Background Layer: Bright Matte Slate + Steel-Blue Ambient Glow + Scroll-Parallax Monolith */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_44%,_#f1f3f6_0%,_#e6e8ea_54%,_#d2d8e0_100%)]" />
@@ -132,8 +133,9 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* Top Micro-Metadata Strip */}
-        <div className="relative z-10 flex items-start justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#0d1117]/85 border-b border-[#0d1117]/15 pb-4">
-          <div className="flex items-center gap-3">
+        <div className="relative z-10 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#0d1117]/85 border-b border-[#0d1117]/15 pb-4">
+          <div className="flex items-center gap-2.5">
+            <NorthbeamMark accentBeam={false} className="w-4 h-4 text-[#0d1117]" />
             <span className="font-semibold text-[#0d1117]">NORTHBEAM</span>
           </div>
           <div className="flex items-center gap-6">
@@ -150,10 +152,12 @@ export const HomePage: React.FC = () => {
             transform: 'translateY(calc(var(--scroll-y, 0) * -0.06px))',
           }}
         >
-          <div className="w-full flex items-center justify-between max-w-6xl mx-auto px-2 mb-5 font-mono text-[10px] tracking-[0.22em] text-[#0d1117]/85 uppercase">
-            
-            <div className="crosshair text-[#0d1117]" aria-hidden="true" />
-            
+          <div
+            className="w-full flex items-center justify-between max-w-6xl mx-auto px-2 mb-5 text-[#0d1117]"
+            aria-hidden="true"
+          >
+            <div className="crosshair text-[#0d1117]" />
+            <div className="crosshair text-[#0d1117]" />
           </div>
 
           <h1 className="font-display font-semibold uppercase tracking-[0.12em] text-[clamp(2.35rem,7.8vw,6.6rem)] leading-[0.96] text-[#0b0f16] drop-shadow-[0_2px_24px_rgba(230,232,234,0.95)] select-none">
@@ -178,7 +182,6 @@ export const HomePage: React.FC = () => {
             <span className="font-display font-semibold tracking-[0.1em] text-2xl sm:text-4xl uppercase leading-none text-[#0d1117]">
               CLIENT-FIRST
             </span>
-            
           </div>
 
           {/* Bottom Floating Frosted Control Dock (44px+ tap targets) */}
@@ -263,11 +266,11 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* BAND 2: CLIENT OUTCOMES STRIP */}
-        <div className="relative z-10 px-6 sm:px-10 md:px-14 pt-20 pb-20 sm:pt-24 sm:pb-24">
+        <div className="relative z-10 px-6 sm:px-10 md:px-14 pt-24 pb-20 sm:pt-28 sm:pb-24 md:pt-32 md:pb-28">
           <div className="max-w-7xl mx-auto">
             <Reveal>
-              <div className="mb-12">
-                <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-2">
+              <div className="mb-12 sm:mb-14">
+                <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-2.5">
                   Outcomes
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-light tracking-wide text-white">
@@ -279,9 +282,9 @@ export const HomePage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-white/14 bg-white/[0.02] backdrop-blur-sm">
               {CONFIG.outcomes.map((item, idx) => (
                 <Reveal key={item.title} delayMs={idx * 70}>
-                  <div className="p-8 sm:p-10 border-r border-b border-white/14 hover:bg-white/[0.04] transition-colors group h-full flex flex-col justify-between">
+                  <div className="p-7 sm:p-10 lg:p-11 border-r border-b border-white/14 hover:bg-white/[0.04] transition-colors group h-full flex flex-col justify-between">
                     <div>
-                      <div className="flex justify-between items-center font-mono text-[11px] text-slate-300 mb-8">
+                      <div className="flex justify-between items-center font-mono text-[11px] text-slate-300 mb-7 sm:mb-9">
                         <span className={`transition-colors ${item.accentClass}`}>
                           {item.label}
                         </span>
@@ -295,9 +298,16 @@ export const HomePage: React.FC = () => {
                     </div>
                     <button
                       type="button"
-                      onClick={() =>
-                        navigateHash('case-study', { projectId: item.targetProjectId })
-                      }
+                      onClick={() => {
+                        const targetExists = PROJECTS.some(
+                          (p) => p.id === item.targetProjectId
+                        );
+                        if (targetExists) {
+                          navigateHash('case-study', { projectId: item.targetProjectId });
+                        } else {
+                          navigateHash('work');
+                        }
+                      }}
                       className="min-h-[44px] font-mono text-[11px] tracking-[0.16em] uppercase text-slate-100 hover:text-white inline-flex items-center gap-2 self-start"
                     >
                       {item.ctaLabel} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -310,12 +320,12 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* BAND 3: FEATURED WORK PREVIEW */}
-        <div className="relative z-10 px-6 sm:px-10 md:px-14 py-20 sm:py-24">
+        <div className="relative z-10 px-6 sm:px-10 md:px-14 py-20 sm:py-24 md:py-28">
           <div className="max-w-7xl mx-auto">
             <Reveal>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 sm:mb-14 gap-4">
                 <div>
-                  <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-2">
+                  <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-2.5">
                     Featured
                   </p>
                   <h2 className="font-display text-3xl sm:text-4xl font-light tracking-wide text-white">
@@ -327,7 +337,7 @@ export const HomePage: React.FC = () => {
                   onClick={() => navigateHash('work')}
                   className="min-h-[44px] inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] uppercase text-sky-200 hover:text-white transition-colors self-start sm:self-auto"
                 >
-                  Explore All<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  Explore All <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             </Reveal>
@@ -337,7 +347,7 @@ export const HomePage: React.FC = () => {
                 const leadMetric = project.metrics[0];
                 return (
                   <Reveal key={project.id} delayMs={idx * 60}>
-                    <div className="py-8 sm:py-10 border-b border-white/14 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center hover:bg-white/[0.03] px-2 sm:px-4 transition-colors">
+                    <div className="py-8 sm:py-10 md:py-11 border-b border-white/14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center hover:bg-white/[0.03] px-2 sm:px-4 transition-colors">
                       <div className="lg:col-span-4 space-y-2">
                         <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] uppercase">
                           <span
@@ -409,12 +419,12 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* BAND 4: HOW WORKING TOGETHER WORKS */}
-        <div className="relative z-10 px-6 sm:px-10 md:px-14 py-20 sm:py-24">
+        <div className="relative z-10 px-6 sm:px-10 md:px-14 py-20 sm:py-24 md:py-28">
           <div className="max-w-7xl mx-auto">
             <Reveal>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 sm:mb-14 gap-4">
                 <div>
-                  <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-2">
+                  <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-2.5">
                     How It Works
                   </p>
                   <h2 className="font-display text-3xl sm:text-4xl font-light tracking-wide text-white">
@@ -428,12 +438,12 @@ export const HomePage: React.FC = () => {
               </div>
             </Reveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
               {CONFIG.processSteps.map((step, idx) => (
                 <Reveal key={step.title} delayMs={idx * 80}>
-                  <div className="glass-card rounded-3xl p-8 h-full flex flex-col justify-between">
+                  <div className="glass-card rounded-3xl p-7 sm:p-9 lg:p-10 h-full flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.18em] uppercase mb-8">
+                      <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.18em] uppercase mb-7 sm:mb-9">
                         <span className="text-sky-300">{step.timing}</span>
                       </div>
                       <h3 className="font-display text-2xl font-normal mb-3 text-white">
@@ -449,13 +459,12 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* BAND 5: PROOF HONESTY NOTE, FAQ ACCORDION & CLOSING CTA */}
-        <div className="relative z-10 px-6 sm:px-10 md:px-14 pt-20 pb-24 sm:pt-24 sm:pb-28">
+        <div className="relative z-10 px-6 sm:px-10 md:px-14 pt-20 pb-24 sm:pt-24 sm:pb-28 md:pt-28 md:pb-32">
           <div className="max-w-7xl mx-auto space-y-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
               {/* Left: Closing CTA */}
               <Reveal className="lg:col-span-5 space-y-6">
-                
-                <div className="pt-2 space-y-4">
+                <div className="pt-2 space-y-5">
                   <h3 className="font-display text-3xl font-light tracking-tight text-white">
                     Ready to launch or simplify your workflow?
                   </h3>

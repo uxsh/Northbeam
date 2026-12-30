@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { CONFIG, PROJECTS } from './config/studioConfig';
 import { Navbar } from './components/Navbar';
+import { NorthbeamMark } from './components/NorthbeamMark';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { HomePage } from './components/HomePage';
 import { WorkCarousel } from './components/WorkCarousel';
@@ -104,10 +105,13 @@ export default function App() {
       </main>
 
       {/* Quiet Production Footer flowing seamlessly from page canvas */}
-      <footer className="bg-[#070a0f] bg-[radial-gradient(ellipse_at_50%_100%,_rgba(29,78,122,0.22)_0%,_transparent_75%)] px-6 sm:px-10 md:px-14 py-10">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[10px] tracking-[0.18em] uppercase text-slate-300">
-          <span>
-            &copy; {CONFIG.studio.foundedYear} {CONFIG.studio.name} Studio
+      <footer className="bg-[#070a0f] bg-[radial-gradient(ellipse_at_50%_100%,_rgba(29,78,122,0.22)_0%,_transparent_75%)] px-6 sm:px-10 md:px-14 py-12 sm:py-14">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-4 font-mono text-[10px] tracking-[0.18em] uppercase text-slate-300">
+          <span className="inline-flex items-center gap-2.5">
+            <NorthbeamMark className="w-4 h-4 text-white/90" />
+            <span>
+              &copy; {CONFIG.studio.foundedYear} {CONFIG.studio.name} Studio
+            </span>
           </span>
           <div className="flex items-center gap-6">
             <a

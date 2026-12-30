@@ -10,10 +10,10 @@ export const AboutPage: React.FC = () => {
       aria-label="About Northbeam Studio"
       className="page-enter relative overflow-hidden"
     >
-      <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_20%_45%,_#1d4e7a_0%,_#102a43_42%,_#070a0f_92%)] px-6 sm:px-10 md:px-16 pt-32 pb-20">
+      <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_20%_45%,_#1d4e7a_0%,_#102a43_42%,_#070a0f_92%)] px-6 sm:px-10 md:px-14 pt-28 sm:pt-36 pb-20 sm:pb-28">
         <div className="max-w-7xl mx-auto">
           {/* Top Metadata */}
-          <div className="flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-slate-200 uppercase border-b border-white/15 pb-4 mb-12">
+          <div className="flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-slate-200 uppercase border-b border-white/15 pb-4 mb-10 sm:mb-14">
             <span>Studio Profile</span>
             <span>
               {CONFIG.studio.name.toUpperCase()} / {CONFIG.studio.foundedYear}
@@ -21,7 +21,7 @@ export const AboutPage: React.FC = () => {
           </div>
 
           {/* Split Editorial Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-center">
             {/* Left: Abstract Silhouette & Vertical Editorial Typography */}
             <Reveal className="lg:col-span-5 relative flex items-center justify-center min-h-[340px] sm:min-h-[440px]">
               <div
@@ -78,7 +78,7 @@ export const AboutPage: React.FC = () => {
             </Reveal>
 
             {/* Right: Plain-English Studio Philosophy */}
-            <div className="lg:col-span-7 space-y-8">
+            <div className="lg:col-span-7 space-y-8 sm:space-y-10">
               <Reveal>
                 <div>
                   <div className="inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-sky-300 uppercase mb-4">
@@ -103,16 +103,16 @@ export const AboutPage: React.FC = () => {
                   Northbeam is an independent design and build studio based in India, started in{' '}
                   {CONFIG.studio.foundedYear}. We help local businesses, founders, and small teams
                   replace slow websites and scattered weekly spreadsheets with calm, dependable
-                  tools. You work directly with the person designing and building your site - no
+                  tools. You work directly with the person designing and building your site—no
                   account managers, no vague timelines, and no confusing jargon.
                 </p>
               </Reveal>
 
               {/* Compact Studio Process List */}
-              <div className="pt-6 border-t border-white/15 space-y-0">
+              <div className="pt-6 sm:pt-8 border-t border-white/15 space-y-0">
                 {CONFIG.processSteps.map((step, idx) => (
                   <Reveal key={step.title} delayMs={idx * 60}>
-                    <div className="py-5 border-b border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="py-5 sm:py-6 border-b border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6">
                       <div className="flex flex-col gap-1">
                         <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-sky-300">
                           {step.timing}
@@ -128,7 +128,7 @@ export const AboutPage: React.FC = () => {
               </div>
 
               <Reveal delayMs={120}>
-                <div className="pt-4 flex flex-wrap gap-3">
+                <div className="pt-4 sm:pt-6 flex flex-wrap gap-3">
                   <button
                     type="button"
                     onClick={() => navigateHash('contact')}

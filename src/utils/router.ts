@@ -29,13 +29,14 @@ const VALID_INQUIRY_TYPES: InquiryType[] = [
 export function parseHashRoute(rawHash: string): ParsedRoute {
   const withoutHash = rawHash.replace(/^#\/?/, '').trim();
   const [pathPartRaw, queryPart = ''] = withoutHash.split('?');
-  const pathPart = pathPartRaw.toLowerCase();
+  const pathPart = pathPartRaw.replace(/\/+$/, '').toLowerCase();
 
   const params = new URLSearchParams(queryPart);
   const rawType = params.get('type') as InquiryType | null;
   const presetInquiryType =
     rawType && VALID_INQUIRY_TYPES.includes(rawType) ? rawType : null;
-  const presetProjectTitle = params.get('ref') || null;
+  const rawRef = params.get('ref')?.trim();
+  const presetProjectTitle = rawRef ? rawRef.slice(0, 80) : null;
 
   if (!pathPart || pathPart === 'home') {
     return {
