@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bgC" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#881337"/>
+      <stop offset="48%" stop-color="#2c0b14"/>
+      <stop offset="100%" stop-color="#090507"/>
+    </radialGradient>
+    <radialGradient id="glowC" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#e11d48" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090507" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blurC" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bgC)"/>
+  <rect width="800" height="1000" fill="url(#glowC)"/>
+  <circle cx="400" cy="390" r="210" fill="#e11d48" opacity="0.24" filter="url(#blurC)"/>
+  <!-- Editorial Orbital Rings & Crimson Core -->
+  <circle cx="400" cy="400" r="230" fill="none" stroke="#fda4af" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="400" cy="400" r="165" fill="#e11d48" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.5"/>
+  <circle cx="400" cy="400" r="88" fill="#e11d48" fill-opacity="0.88"/>
+  <circle cx="400" cy="400" r="28" fill="#fff1f2" fill-opacity="0.9"/>
+  <line x1="90" y1="400" x2="710" y2="400" stroke="#ffffff" stroke-opacity="0.26" stroke-dasharray="6 10"/>
+</svg>

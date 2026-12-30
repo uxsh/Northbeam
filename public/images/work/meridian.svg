@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#1e6b8c"/>
+      <stop offset="48%" stop-color="#0d263d"/>
+      <stop offset="100%" stop-color="#050911"/>
+    </radialGradient>
+    <radialGradient id="beam" cx="65%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#050911" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.04"/>
+    </linearGradient>
+    <filter id="blurGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#beam)"/>
+  <!-- Atmospheric Halo -->
+  <circle cx="480" cy="270" r="190" fill="#38bdf8" opacity="0.22" filter="url(#blurGlow)"/>
+  <circle cx="240" cy="620" r="160" fill="#0284c7" opacity="0.16" filter="url(#blurGlow)"/>
+  <!-- Architectural Workspace Planes -->
+  <rect x="110" y="180" width="580" height="390" rx="28" fill="url(#glass)" stroke="#bae6fd" stroke-opacity="0.28" stroke-width="1.5"/>
+  <rect x="152" y="228" width="160" height="14" rx="7" fill="#7dd3fc" opacity="0.85"/>
+  <rect x="152" y="274" width="236" height="130" rx="18" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16"/>
+  <rect x="412" y="274" width="236" height="130" rx="18" fill="#38bdf8" fill-opacity="0.16" stroke="#7dd3fc" stroke-opacity="0.38"/>
+  <rect x="152" y="432" width="496" height="30" rx="10" fill="#ffffff" fill-opacity="0.08"/>
+  <rect x="152" y="482" width="350" height="26" rx="10" fill="#ffffff" fill-opacity="0.05"/>
+  <!-- Fine Geometric Horizon -->
+  <line x1="80" y1="670" x2="720" y2="670" stroke="#7dd3fc" stroke-opacity="0.2" stroke-dasharray="6 10"/>
+  <circle cx="400" cy="670" r="6" fill="#7dd3fc" opacity="0.75"/>
+</svg>
