@@ -92,24 +92,16 @@ export const CONFIG = {
   },
 
   /**
-   * Contact Form & Anti-Spam Configuration (configured via .env / Cloudflare Pages env vars)
+   * Contact Form & Anti-Spam Configuration
    *
-   * SECURITY NOTE FOR STATIC DEPLOYMENTS:
-   * Any VITE_* variable is embedded into the public client bundle at build time and visible
-   * to visitors inspecting network traffic or JS assets. Web3Forms access keys are designed as
-   * public submission identifiers, NOT private secrets.
-   *
-   * If you require strict key isolation, custom rate limiting, or server-side Origin/Referer
-   * enforcement, set VITE_CONTACT_PROXY_URL=/api/contact to route submissions through a
-   * Cloudflare Pages Function / Worker that holds WEB3FORMS_ACCESS_KEY and TURNSTILE_SECRET_KEY
-   * privately on the server and verifies Turnstile tokens via Cloudflare's siteverify API.
+   * Submissions route through the Cloudflare Pages Function proxy (`/api/contact` by default)
+   * which verifies Cloudflare Turnstile tokens server-side via `TURNSTILE_SECRET_KEY` and
+   * injects `WEB3FORMS_ACCESS_KEY` privately on the server before forwarding to Web3Forms.
    */
-  web3formsAccessKey: envStr(import.meta.env.VITE_WEB3FORMS_ACCESS_KEY),
-  web3formsEndpoint: resolveSafeEndpoint(
+  contactEndpoint: resolveSafeEndpoint(
     envStr(import.meta.env.VITE_CONTACT_PROXY_URL),
-    'https://api.web3forms.com/submit'
+    '/api/contact'
   ),
-  isProxiedContactEndpoint: Boolean(envStr(import.meta.env.VITE_CONTACT_PROXY_URL)),
   turnstileSiteKey: envStr(import.meta.env.VITE_TURNSTILE_SITE_KEY),
 
   /** Home — Client Outcomes */

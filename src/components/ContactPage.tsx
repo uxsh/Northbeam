@@ -98,8 +98,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const turnstileWidgetIdRef = useRef<string | null>(null);
 
   const isTurnstileConfigured = CONFIG.turnstileSiteKey.length > 0;
-  const isSubmissionConfigured =
-    CONFIG.isProxiedContactEndpoint || CONFIG.web3formsAccessKey.length > 0;
+
+  const resetTurnstileWidget = () => {
+    setTurnstileToken('');
+    if (window.turnstile && turnstileWidgetIdRef.current) {
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
+  };
 
   /**
    * Cloudflare Turnstile Initialization:
@@ -231,14 +236,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       return;
     }
 
-    if (!isSubmissionConfigured) {
-      setSubmitStatus('error');
-      setServerError(
-        `Online form submissions are not active yet. Please email us directly at ${CONFIG.studio.email} and we'll reply within 24 hours.`
-      );
-      return;
-    }
-
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
@@ -254,16 +251,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         botcheck: false,
       };
 
-      // Omit access_key in browser payload when submitting through a server-side proxy
-      if (!CONFIG.isProxiedContactEndpoint) {
-        payload.access_key = CONFIG.web3formsAccessKey;
-      }
-
       if (isTurnstileConfigured && turnstileToken) {
         payload['cf-turnstile-response'] = turnstileToken;
       }
 
-      const response = await fetch(CONFIG.web3formsEndpoint, {
+      const response = await fetch(CONFIG.contactEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -272,10 +264,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         body: JSON.stringify(payload),
       });
 
-      const data = (await response.json()) as {
-        success?: boolean;
-        message?: string;
-      };
+      let data: { success?: boolean; message?: string } = {};
+      try {
+        data = (await response.json()) as {
+          success?: boolean;
+          message?: string;
+        };
+      } catch {
+        data = {};
+      }
 
       if (response.ok && data.success) {
         writeLastSubmitTs(Date.now());
@@ -286,11 +283,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         setBrief('');
         setHoneypot('');
         setErrors({});
-        setTurnstileToken('');
-        if (window.turnstile && turnstileWidgetIdRef.current) {
-          window.turnstile.reset(turnstileWidgetIdRef.current);
-        }
+        resetTurnstileWidget();
       } else {
+        resetTurnstileWidget();
         setSubmitStatus('error');
         setServerError(
           data.message ||
@@ -298,6 +293,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         );
       }
     } catch {
+      resetTurnstileWidget();
       setSubmitStatus('error');
       setServerError(
         `Could not connect to send the form. Please try again or email ${CONFIG.studio.email} directly.`
