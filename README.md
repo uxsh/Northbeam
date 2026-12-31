@@ -14,27 +14,9 @@ The dev server starts on `http://localhost:3000`.
 
 ## Environment Variables
 
-Configure these in `.env` / `.dev.vars` locally (never commit secrets) and in **Cloudflare Pages → Settings → Environment variables**:
-
-### Client Variables (Text)
-
 | Variable | Required | Description |
 | --- | --- | --- |
-| `VITE_TURNSTILE_SITE_KEY` | Yes | Cloudflare Turnstile public site key |
-| `VITE_CONTACT_PROXY_URL` | Optional | Contact proxy endpoint (defaults to `/api/contact`) |
 | `VITE_STUDIO_EMAIL` | Optional | Overrides the public contact email displayed in the UI |
-
-### Server Secrets (Cloudflare Pages Secrets)
-
-Used exclusively by `functions/api/contact.ts` on the server:
-
-| Secret | Required | Description |
-| --- | --- | --- |
-| `TURNSTILE_SECRET_KEY` | Yes | Cloudflare Turnstile secret key verified via `siteverify` |
-| `WEB3FORMS_ACCESS_KEY` | Yes | Private Web3Forms access key attached server-side before forwarding |
-| `ALLOWED_ORIGINS` | Optional | Comma-separated extra origins allowed by `/api/contact` (same-origin, `https://northbeam.devs.surf`, and `https://*.pages.dev` are allowed automatically) |
-
-> **Security Note:** Submissions route through the Cloudflare Pages Function at `functions/api/contact.ts`, which enforces origin checks, validates Turnstile tokens server-side against `https://challenges.cloudflare.com/turnstile/v0/siteverify`, and keeps `TURNSTILE_SECRET_KEY` and `WEB3FORMS_ACCESS_KEY` off the client bundle.
 
 ## Scripts
 
@@ -49,11 +31,8 @@ Used exclusively by `functions/api/contact.ts` on the server:
 1. **Framework preset:** Vite
 2. **Build command:** `npm run build`
 3. **Build output directory:** `dist`
-4. **Client variables (Text):** Add `VITE_TURNSTILE_SITE_KEY` and `VITE_CONTACT_PROXY_URL=/api/contact` in Cloudflare Pages (Production & Preview) and trigger a rebuild.
-5. **Server secrets (Encrypt):** Add `TURNSTILE_SECRET_KEY` and `WEB3FORMS_ACCESS_KEY` as Cloudflare Pages Secrets so `functions/api/contact.ts` can verify Turnstile tokens and forward submissions to Web3Forms.
-6. **Turnstile pairing:** In Cloudflare Turnstile widget settings, add your production domain (`northbeam.devs.surf`) and `*.pages.dev` preview domains.
-7. **Headers & SPA Routing:**
-   - `public/_headers` sets `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, and asset caching headers.
+4. **Headers & SPA Routing:**
+   - `public/_headers` sets `Content-Security-Policy` (allowing Tally embeds), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, and asset caching headers.
    - `public/_redirects` configures SPA fallback (`/* /index.html 200`). Static files in `dist/` (such as `/favicon.svg` and `/images/work/*`) are served directly before the fallback.
 
 ## Managing Projects & Artwork

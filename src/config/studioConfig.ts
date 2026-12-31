@@ -2,8 +2,8 @@
  * ============================================================================
  * NORTHBEAM STUDIO — SINGLE CENTRAL CONFIGURATION (CONFIG)
  * ============================================================================
- * Update your studio email, live product links, Web3Forms key, Cloudflare
- * Turnstile site key, copy, FAQs, and project cover images in this file.
+ * Update your studio email, live product links, copy, FAQs, and project
+ * cover images in this file.
  *
  * TO REPLACE PROJECT COVER IMAGES:
  * Drop your own .jpg / .png / .webp files inside `public/images/work/`
@@ -65,21 +65,6 @@ const MERIDIAN_URL = 'https://openmeridian.vercel.app/';
 const envStr = (value: unknown): string =>
   typeof value === 'string' ? value.trim() : '';
 
-/**
- * Only permit relative same-origin proxy paths (e.g. '/api/contact') or HTTPS endpoints.
- */
-const resolveSafeEndpoint = (raw: string, fallback: string): string => {
-  const candidate = raw.trim();
-  if (!candidate) return fallback;
-  if (candidate.startsWith('/') && !candidate.startsWith('//')) return candidate;
-  try {
-    const parsed = new URL(candidate);
-    return parsed.protocol === 'https:' ? parsed.toString() : fallback;
-  } catch {
-    return fallback;
-  }
-};
-
 export const CONFIG = {
   studio: {
     name: 'Northbeam',
@@ -90,19 +75,6 @@ export const CONFIG = {
     availability: 'Available for work',
     foundedYear: '2026',
   },
-
-  /**
-   * Contact Form & Anti-Spam Configuration
-   *
-   * Submissions route through the Cloudflare Pages Function proxy (`/api/contact` by default)
-   * which verifies Cloudflare Turnstile tokens server-side via `TURNSTILE_SECRET_KEY` and
-   * injects `WEB3FORMS_ACCESS_KEY` privately on the server before forwarding to Web3Forms.
-   */
-  contactEndpoint: resolveSafeEndpoint(
-    envStr(import.meta.env.VITE_CONTACT_PROXY_URL),
-    '/api/contact'
-  ),
-  turnstileSiteKey: envStr(import.meta.env.VITE_TURNSTILE_SITE_KEY),
 
   /** Home — Client Outcomes */
   outcomes: [
@@ -282,8 +254,8 @@ export const CONFIG = {
       ],
       underTheHood: {
         summary:
-          'Static-first bundle deployed on global edge nodes with zero heavy runtime overhead and Web3Forms + Turnstile spam filtering.',
-        stack: ['React', 'TypeScript', 'Tailwind CSS', 'Web3Forms', 'Cloudflare Pages'],
+          'Static-first bundle deployed on global edge nodes with zero heavy runtime overhead and built-in spam filtering.',
+        stack: ['React', 'TypeScript', 'Tailwind CSS', 'Tally', 'Cloudflare Pages'],
         notes: [
           'Zero-backend static bundle ensures sub-second First Contentful Paint on 4G mobile networks.',
           'Accessible form validation and semantic local business schema markup.',

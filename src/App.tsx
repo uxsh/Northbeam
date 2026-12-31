@@ -8,6 +8,7 @@ import { CONFIG, PROJECTS } from './config/studioConfig';
 import { Navbar } from './components/Navbar';
 import { NorthbeamMark } from './components/NorthbeamMark';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { WindowAutoHideScrollbar } from './components/CustomScrollbar';
 import { HomePage } from './components/HomePage';
 import { WorkCarousel } from './components/WorkCarousel';
 import { CaseStudyPage } from './components/CaseStudyPage';
@@ -79,6 +80,9 @@ export default function App() {
 
       {/* Subtle Scroll Progress Indicator */}
       <ScrollProgressBar routeKey={routeKey} />
+
+      {/* Custom Auto-Hiding Website Scrollbar (Desktop & Mobile) */}
+      <WindowAutoHideScrollbar routeKey={routeKey} />
 
       {/* Persistent Floating Frosted-Glass Navigation */}
       <Navbar activeView={route.view} />

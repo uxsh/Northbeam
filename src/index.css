@@ -214,18 +214,51 @@ body {
   animation: sidebarSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
+/* Auto-Hiding Custom Scrollbar (Website + Tally Container, Desktop & Mobile) */
+html,
+body,
+.custom-scroll-container {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.custom-scroll-container::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.custom-scrollbar-track {
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.custom-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
   width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #070a0f;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
   border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 0 1px rgba(7, 10, 15, 0.28);
+  transition:
+    background-color 0.2s ease,
+    width 0.2s ease;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+}
+
+.custom-scrollbar-track:hover .custom-scrollbar-thumb,
+.custom-scrollbar-thumb.is-active {
+  background: rgba(255, 255, 255, 0.44);
+}
+
+.custom-scrollbar-thumb.is-active {
+  cursor: grabbing;
 }
 
 /* Subtle Pulse for Live Availability */
@@ -274,5 +307,10 @@ body {
 
   .pulse-dot {
     animation: none !important;
+  }
+
+  .custom-scrollbar-track,
+  .custom-scrollbar-thumb {
+    transition: opacity 0.1s linear !important;
   }
 }
